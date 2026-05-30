@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>💌 Lettre d'Amour</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Dancing+Script:wght@500;700&family=Lato:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#ffffff;}
+
+#login-screen{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;background:#ffffff;
+}
+.login-glow{
+  position:absolute;width:350px;height:350px;border-radius:50%;
+  background:radial-gradient(circle,#c97fd422 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none;
+  animation:glowPulse 4s ease-in-out infinite alternate;
+}
+@keyframes glowPulse{from{opacity:0.5;transform:translate(-50%,-60%) scale(1);}to{opacity:1;transform:translate(-50%,-60%) scale(1.15);}}
+.login-badge{font-size:3.5rem;margin-bottom:1.5rem;animation:floatBadge 3s ease-in-out infinite;filter:drop-shadow(0 0 15px #c97fd499);}
+@keyframes floatBadge{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.login-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(2rem,7vw,3.2rem);color:#2a1a2e;text-align:center;line-height:1.1;margin-bottom:0.4rem;}
+.login-title span{background:linear-gradient(135deg,#8b2fc9,#c97fd4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.login-sub{font-family:'Lato',sans-serif;font-weight:200;font-size:0.7rem;letter-spacing:0.4em;text-transform:uppercase;color:#9b7fa499;margin-bottom:2.5rem;}
+.input-wrap{position:relative;width:100%;max-width:300px;margin-bottom:0.8rem;}
+.input-wrap::before{content:'🔑';position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1rem;z-index:1;}
+.code-input{width:100%;padding:0.9rem 1.2rem 0.9rem 2.8rem;font-family:'Lato',sans-serif;font-weight:300;font-size:1rem;text-align:left;letter-spacing:0.15em;text-transform:uppercase;border:1px solid #c97fd433;border-radius:12px;background:#f9f5ff;color:#2a1a2e;outline:none;transition:border-color 0.3s,box-shadow 0.3s;}
+.code-input::placeholder{color:#9b7fa655;text-transform:none;letter-spacing:0.05em;}
+.code-input:focus{border-color:#c97fd4;box-shadow:0 0 0 3px #c97fd422;}
+.btn-enter{width:100%;max-width:300px;padding:0.9rem;background:linear-gradient(135deg,#8b2fc9,#c97fd4);color:#fff;border:none;border-radius:12px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 20px #8b2fc955;transition:transform 0.2s,box-shadow 0.2s;}
+.btn-enter:hover{transform:translateY(-2px);box-shadow:0 6px 28px #8b2fc977;}
+#login-error{margin-top:0.8rem;font-family:'Lato',sans-serif;font-size:0.8rem;color:#e05030;opacity:0;transition:opacity 0.3s;text-align:center;}
+#login-error.show{opacity:1;}
+#login-loading{margin-top:0.8rem;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:#c97fd488;display:none;text-align:center;}
+.login-footer{position:absolute;bottom:1.5rem;font-family:'Lato',sans-serif;font-weight:200;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:#9b7fa499;}
+
+#main-screen{position:fixed;inset:0;z-index:50;background:#ffffff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
+
+.envelope-wrap{position:relative;width:min(340px,88vw);filter:drop-shadow(0 20px 40px rgba(192,104,74,0.35)) drop-shadow(0 4px 8px rgba(0,0,0,0.15));cursor:pointer;transition:transform 0.3s;}
+.envelope-wrap:hover{transform:rotateY(3deg) rotateX(-2deg) scale(1.02);}
+.envelope-body{width:100%;padding-top:70%;background:linear-gradient(145deg,#e8785a,#d4664a);border-radius:6px;position:relative;overflow:visible;}
+.flap-top{position:absolute;top:0;left:0;right:0;height:55%;background:linear-gradient(160deg,#d4664a,#c05a3e);clip-path:polygon(0 0,50% 100%,100% 0);transform-origin:top center;transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);z-index:3;}
+.envelope-wrap.open .flap-top{transform:perspective(600px) rotateX(-180deg);}
+.flap-bottom{position:absolute;bottom:0;left:0;right:0;height:55%;background:linear-gradient(20deg,#bf5c3a,#cf6246);clip-path:polygon(0 100%,50% 0,100% 100%);z-index:1;}
+.flap-left{position:absolute;top:0;left:0;bottom:0;width:50%;background:linear-gradient(90deg,#c86040,#dc7055);clip-path:polygon(0 0,100% 50%,0 100%);z-index:2;}
+.flap-right{position:absolute;top:0;right:0;bottom:0;width:50%;background:linear-gradient(270deg,#c86040,#dc7055);clip-path:polygon(100% 0,0 50%,100% 100%);z-index:2;}
+.seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2rem;z-index:4;transition:opacity 0.3s,transform 0.3s;}
+.envelope-wrap.open .seal{opacity:0;transform:translate(-50%,-50%) scale(0);}
+.letter-peek{position:absolute;bottom:10%;left:10%;right:10%;height:82%;background:linear-gradient(145deg,#fff8f0,#fef0e8);border-radius:4px;z-index:0;transform:translateY(0);transition:transform 0.9s 0.4s cubic-bezier(0.34,1.2,0.64,1);display:flex;align-items:center;justify-content:center;box-shadow:0 -4px 12px rgba(0,0,0,0.1);}
+.envelope-wrap.open .letter-peek{transform:translateY(-60%);}
+.letter-peek-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.9rem;color:#e8a09077;text-align:center;padding:0.5rem;}
+
+.env-buttons{display:flex;gap:1rem;margin-top:2rem;}
+.btn-open,.btn-close{padding:0.65rem 2rem;border:none;border-radius:50px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;letter-spacing:0.05em;}
+.btn-open{background:linear-gradient(135deg,#c0684a,#e8785a);color:#fff;box-shadow:0 4px 15px #c0684a44;}
+.btn-close{background:#fff0eb;color:#c0684a;border:1px solid #e8a09066;}
+.btn-open:hover{transform:translateY(-3px);box-shadow:0 8px 20px #c0684a55;}
+.btn-close:hover{transform:translateY(-3px);}
+
+#letter-overlay{position:fixed;inset:0;z-index:200;background:#f9f4f0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:3rem 1rem 5rem;opacity:0;transition:opacity 0.6s ease;perspective:1200px;}
+#letter-overlay.show{opacity:1;}
+
+.letter-3d-wrap{width:100%;max-width:480px;transform-style:preserve-3d;animation:floatLetter 5s ease-in-out infinite;}
+@keyframes floatLetter{0%,100%{transform:rotateX(3deg) rotateY(-2deg) translateY(0);}25%{transform:rotateX(-2deg) rotateY(3deg) translateY(-8px);}50%{transform:rotateX(2deg) rotateY(-3deg) translateY(-14px);}75%{transform:rotateX(-3deg) rotateY(2deg) translateY(-6px);}}
+
+.letter-paper{width:100%;background:linear-gradient(145deg,#fff9f2,#fef3e8);border-radius:16px;padding:2.5rem 2rem;position:relative;box-shadow:0 30px 60px rgba(0,0,0,0.12),0 10px 20px rgba(192,104,74,0.15),inset 0 1px 0 rgba(255,255,255,0.8),8px 8px 0 rgba(192,104,74,0.08);}
+.letter-paper::after{content:'';position:absolute;bottom:-8px;left:8px;right:-8px;top:8px;background:linear-gradient(145deg,#f0d8c8,#e8c8b0);border-radius:16px;z-index:-1;}
+.letter-paper::before{content:'';position:absolute;inset:0;border-radius:16px;background:repeating-linear-gradient(transparent,transparent 31px,#f0d0c022 31px,#f0d0c022 32px);pointer-events:none;}
+.letter-top-deco{text-align:center;font-size:1.8rem;margin-bottom:1rem;}
+.letter-salutation{font-family:'Dancing Script',cursive;font-size:1.6rem;color:#c0684a;margin-bottom:1rem;display:block;opacity:0;}
+.letter-salutation.appear{animation:fadeWord 0.8s ease forwards;}
+#letter-body{font-family:'Dancing Script',cursive;font-size:1.15rem;color:#5a3020;line-height:2rem;width:100%;min-height:200px;border:none;background:transparent;outline:none;resize:none;position:relative;z-index:1;}
+.letter-signature-wrap{margin-top:1.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.3rem;}
+.letter-signature-label{font-family:'Dancing Script',cursive;font-size:1rem;color:#c0684a88;}
+#letter-signature{font-family:'Dancing Script',cursive;font-size:1.3rem;color:#c0684a;border:none;border-bottom:1.5px solid #e8a09066;background:transparent;outline:none;text-align:right;width:200px;padding:2px 4px;}
+#letter-signature[readonly]{cursor:default;border-color:transparent;}
+
+.word-reveal{font-family:'Dancing Script',cursive;font-size:1.15rem;color:#5a3020;line-height:2rem;position:relative;z-index:1;}
+.word-reveal .w{display:inline;opacity:0;animation:fadeWord linear forwards;}
+@keyframes fadeWord{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.letter-actions{margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:0.8rem;width:100%;max-width:480px;}
+.btn-seal{padding:0.9rem;width:100%;background:linear-gradient(135deg,#8b2fc9,#c97fd4);color:#fff;border:none;border-radius:12px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 20px #8b2fc955;transition:transform 0.2s;}
+.btn-seal:hover{transform:translateY(-2px);}
+.btn-share{padding:0.9rem;width:100%;background:#fff;color:#8b2fc9;border:1px solid #c97fd433;border-radius:12px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;cursor:pointer;transition:transform 0.2s;display:none;}
+.btn-share:hover{transform:translateY(-2px);}
+.btn-back{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:#9b7fa666;background:none;border:none;cursor:pointer;margin-top:0.3rem;}
+#status-msg{font-family:'Dancing Script',cursive;font-size:1rem;color:#8b2fc9;text-align:center;min-height:1.5em;opacity:0;transition:opacity 0.3s;}
+#status-msg.show{opacity:1;}
+
+#admin-screen{position:fixed;inset:0;z-index:300;background:#0a0410;color:#f7a8b4;display:none;flex-direction:column;padding:1.5rem;overflow-y:auto;}
+#admin-screen h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem;color:#f0d48a;margin-bottom:0.4rem;}
+#admin-status{font-size:0.8rem;color:#f7a8b466;margin-bottom:0.8rem;}
+.code-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:0.5rem;margin-top:0.8rem;}
+.code-item{background:#1a0a1f;border:1px solid #c97fd422;border-radius:10px;padding:0.6rem 0.9rem;display:flex;flex-direction:column;gap:2px;}
+.code-item .code{color:#f0d48a;font-family:'Lato',sans-serif;font-weight:300;font-size:0.75rem;letter-spacing:0.1em;}
+.code-item .used{color:#e8536a;font-size:0.65rem;}
+.code-item .free{color:#7ec87e;font-size:0.65rem;}
+.admin-btn{margin-top:0.5rem;padding:0.6rem 1.5rem;border:none;border-radius:30px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;cursor:pointer;}
+#admin-refresh{background:#c97fd4;color:#fff;}
+#admin-export{background:#7ec87e;color:#fff;margin-left:0.4rem;}
+#admin-close{background:transparent;color:#f7a8b455;border:1px solid #f7a8b422;margin-left:0.4rem;}
+#admin-trigger{position:fixed;bottom:0;left:0;width:60px;height:60px;z-index:9999;opacity:0;}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-glow"></div>
+  <div class="login-badge">💌</div>
+  <h1 class="login-title">Lettre<br><span>d'Amour</span></h1>
+  <p class="login-sub">accès exclusif · laisser-passer requis</p>
+  <div class="input-wrap">
+    <input class="code-input" id="code-input" type="text" placeholder="Ton code secret…" maxlength="10" autocomplete="off"/>
+  </div>
+  <button class="btn-enter" onclick="enterCode()">Entrer dans ma lettre ✦</button>
+  <div id="login-error">Code invalide ✕</div>
+  <div id="login-loading">Vérification en cours…</div>
+  <div class="login-footer">✦ chaque lettre est unique ✦</div>
+</div>
+
+<div id="main-screen">
+  <div class="envelope-wrap" id="envelope">
+    <div class="envelope-body">
+      <div class="letter-peek"><div class="letter-peek-text">Ta lettre t'attend…</div></div>
+      <div class="flap-bottom"></div>
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="flap-top"></div>
+      <div class="seal">💌</div>
+    </div>
+  </div>
+  <div class="env-buttons">
+    <button class="btn-open" onclick="openEnvelope()">OPEN</button>
+    <button class="btn-close" onclick="closeEnvelope()">CLOSE</button>
+  </div>
+</div>
+
+<div id="letter-overlay">
+  <div class="letter-3d-wrap">
+    <div class="letter-paper">
+      <div class="letter-top-deco">💌</div>
+      <span class="letter-salutation" id="salutation">Mon Amour,</span>
+      <div id="letter-content"></div>
+      <div class="letter-signature-wrap">
+        <span class="letter-signature-label">Avec amour,</span>
+        <input id="letter-signature" type="text" placeholder="Ton prénom…" maxlength="30"/>
+      </div>
+    </div>
+  </div>
+  <div class="letter-actions">
+    <div id="status-msg"></div>
+    <button class="btn-seal" id="btn-seal" onclick="sealLetter()">🔒 Sceller ma lettre</button>
+    <button class="btn-share" id="btn-share" onclick="shareLetter()">💌 Partager ma lettre</button>
+    <button class="btn-back" onclick="goBack()">← Retour à l'enveloppe</button>
+  </div>
+</div>
+
+<div id="admin-screen">
+  <h1>👑 Admin — Laisser-Passer</h1>
+  <div id="admin-status">Chargement…</div>
+  <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+    <button class="admin-btn" id="admin-refresh" onclick="loadAdmin()">🔄 Rafraîchir</button>
+    <button class="admin-btn" id="admin-export" onclick="exportCodes()">📋 Exporter codes libres</button>
+    <button class="admin-btn" id="admin-close" onclick="document.getElementById('admin-screen').style.display='none'">✕ Fermer</button>
+  </div>
+  <div class="code-grid" id="code-grid"></div>
+</div>
+
+<div id="admin-trigger" onclick="adminTap()"></div>
+
+<script>
+// ══════════════════════════════════════
+// STORAGE : localStorage (aucune config requise)
+// ══════════════════════════════════════
+
+const FIXED_CODES = [
+  "AMOUR-A2K9","AMOUR-B3X7","AMOUR-C5M2","AMOUR-D8N4","AMOUR-E1P6",
+  "AMOUR-F4Q8","AMOUR-G7R3","AMOUR-H9S5","AMOUR-J2T1","AMOUR-K6U7",
+  "AMOUR-L3V9","AMOUR-M8W2","AMOUR-N4X6","AMOUR-P1Y3","AMOUR-Q5Z8",
+  "AMOUR-R7A4","AMOUR-S2B9","AMOUR-T6C1","AMOUR-U3D7","AMOUR-V9E5",
+  "AMOUR-W4F2","AMOUR-X8G6","AMOUR-Y1H3","AMOUR-Z5J9","AMOUR-A7K4",
+  "AMOUR-B2L8","AMOUR-C6M1","AMOUR-D3N7","AMOUR-E9P5","AMOUR-F1Q2",
+  "AMOUR-G4R6","AMOUR-H8S3","AMOUR-J5T9","AMOUR-K2U4","AMOUR-L7V1",
+  "AMOUR-M3W8","AMOUR-N6X5","AMOUR-P9Y2","AMOUR-Q1Z7","AMOUR-R4A3",
+  "AMOUR-S8B6","AMOUR-T5C9","AMOUR-U2D1","AMOUR-V6E4","AMOUR-W3F8",
+  "AMOUR-X7G5","AMOUR-Y9H2","AMOUR-Z4J6","AMOUR-A1K3","AMOUR-B8L7",
+  "AMOUR-C2M9","AMOUR-D5N1","AMOUR-E7P4","AMOUR-F3Q6","AMOUR-G9R8",
+  "AMOUR-H4S2","AMOUR-J6T5","AMOUR-K3U9","AMOUR-L1V6","AMOUR-M7W3",
+  "AMOUR-N2X8","AMOUR-P4Y5","AMOUR-Q8Z1","AMOUR-R5A7","AMOUR-S3B2",
+  "AMOUR-T9C6","AMOUR-U6D4","AMOUR-V1E8","AMOUR-W7F3","AMOUR-X2G9",
+  "AMOUR-Y5H6","AMOUR-Z8J1","AMOUR-A4K7","AMOUR-B6L2","AMOUR-C9M5",
+  "AMOUR-D1N3","AMOUR-E3P8","AMOUR-F7Q4","AMOUR-G2R1","AMOUR-H5S7",
+  "AMOUR-J8T3","AMOUR-K4U6","AMOUR-L9V2","AMOUR-M1W5","AMOUR-N7X9",
+  "AMOUR-P3Y4","AMOUR-Q6Z2","AMOUR-R9A8","AMOUR-S4B5","AMOUR-T1C3",
+  "AMOUR-U8D7","AMOUR-V5E1","AMOUR-W2F6","AMOUR-X6G4","AMOUR-Y3H8",
+  "AMOUR-Z7J5","AMOUR-A9K2","AMOUR-B4L6","AMOUR-C1M8","AMOUR-D7N9",
+  "AMOUR-E5P3","AMOUR-F2Q7"
+];
+
+// ── Helpers localStorage ──
+function getLetter(code){ 
+  try{ return JSON.parse(localStorage.getItem('lettre_'+code))||null; }
+  catch(e){ return null; }
+}
+function saveLetter(code, data){ 
+  localStorage.setItem('lettre_'+code, JSON.stringify(data)); 
+}
+
+let currentCode=null, currentData=null, isReadOnly=false;
+
+// ── Check URL read mode ──
+const urlParams = new URLSearchParams(window.location.search);
+const shareCode = urlParams.get('code');
+const readMode = urlParams.get('read')==='1';
+
+window.onload = function(){
+  if(shareCode && readMode){
+    const data = getLetter(shareCode);
+    if(data && data.sealed){
+      currentCode=shareCode; currentData=data; isReadOnly=true;
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('main-screen').style.display='flex';
+    }
+  }
+};
+
+// ── Enter code ──
+window.enterCode = function(){
+  const input = document.getElementById('code-input').value.trim().toUpperCase();
+  const err = document.getElementById('login-error');
+  err.classList.remove('show');
+  if(!input) return;
+
+  if(!FIXED_CODES.includes(input)){
+    err.textContent='Code invalide ✕';
+    err.classList.add('show');
+    return;
+  }
+
+  const data = getLetter(input) || {code:input, content:'', signature:'', sealed:false};
+  currentCode=input; currentData=data; isReadOnly=data.sealed;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-screen').style.display='flex';
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('code-input').addEventListener('keydown',e=>{ if(e.key==='Enter') window.enterCode(); });
+});
+
+// ── Envelope ──
+window.openEnvelope = function(){
+  document.getElementById('envelope').classList.add('open');
+  setTimeout(showLetter, 900);
+};
+window.closeEnvelope = function(){
+  document.getElementById('envelope').classList.remove('open');
+};
+window.goBack = function(){
+  const ol=document.getElementById('letter-overlay');
+  ol.style.opacity='0';
+  setTimeout(()=>{ ol.style.display='none'; ol.classList.remove('show'); },500);
+  closeEnvelope();
+};
+
+// ── Show letter ──
+function showLetter(){
+  const ol=document.getElementById('letter-overlay');
+  ol.style.display='flex'; ol.style.opacity='0';
+  setTimeout(()=>{ ol.style.opacity='1'; ol.classList.add('show'); },10);
+
+  const sal=document.getElementById('salutation');
+  sal.classList.remove('appear'); void sal.offsetWidth; sal.classList.add('appear');
+
+  const content=document.getElementById('letter-content');
+  const sig=document.getElementById('letter-signature');
+  content.innerHTML='';
+
+  if(isReadOnly && currentData && currentData.content){
+    revealWords(currentData.content, content);
+    sig.value=currentData.signature||''; sig.readOnly=true;
+    document.getElementById('btn-seal').style.display='none';
+    document.getElementById('btn-share').style.display='block';
+  } else {
+    const ta=document.createElement('textarea');
+    ta.id='letter-body';
+    ta.placeholder='Écris ta lettre ici avec tout ton amour…';
+    ta.value=currentData?.content||'';
+    ta.style.cssText='font-family:"Dancing Script",cursive;font-size:1.15rem;color:#5a3020;line-height:2rem;width:100%;min-height:200px;border:none;background:transparent;outline:none;resize:none;position:relative;z-index:1;';
+    content.appendChild(ta);
+    sig.value=currentData?.signature||''; sig.readOnly=false;
+    document.getElementById('btn-seal').style.display='block';
+    document.getElementById('btn-share').style.display='none';
+  }
+}
+
+function revealWords(text, container){
+  const wrap=document.createElement('div');
+  wrap.className='word-reveal';
+  text.split(' ').forEach((word,i)=>{
+    const span=document.createElement('span');
+    span.className='w';
+    span.textContent=word+' ';
+    span.style.animationDelay=(i*0.12)+'s';
+    span.style.animationDuration='0.5s';
+    wrap.appendChild(span);
+  });
+  container.appendChild(wrap);
+}
+
+// ── Seal letter ──
+window.sealLetter = function(){
+  const body=document.getElementById('letter-body');
+  const sig=document.getElementById('letter-signature');
+  const status=document.getElementById('status-msg');
+  if(!body||!body.value.trim()){
+    status.textContent='Écris ta lettre avant de la sceller 💌';
+    status.classList.add('show');
+    setTimeout(()=>status.classList.remove('show'),3000);
+    return;
+  }
+  const data={code:currentCode, content:body.value.trim(), signature:sig.value.trim(), sealed:true, sealedAt:Date.now()};
+  saveLetter(currentCode, data);
+  currentData=data; isReadOnly=true;
+  status.textContent='🔒 Ta lettre est scellée pour toujours !';
+  status.classList.add('show');
+  document.getElementById('btn-seal').style.display='none';
+  document.getElementById('btn-share').style.display='block';
+  setTimeout(()=>showLetter(), 1200);
+};
+
+// ── Share ──
+window.shareLetter = function(){
+  const url=`${window.location.origin}${window.location.pathname}?code=${currentCode}&read=1`;
+  if(navigator.share){
+    navigator.share({title:'💌 Une lettre pour toi', url});
+  } else {
+    navigator.clipboard.writeText(url).then(()=>{
+      const s=document.getElementById('status-msg');
+      s.textContent='🔗 Lien copié ! Envoie-le à ta personne 💌';
+      s.classList.add('show');
+      setTimeout(()=>s.classList.remove('show'),3000);
+    }).catch(()=>{
+      prompt('Copie ce lien :', url);
+    });
+  }
+};
+
+// ── Admin ──
+let adminTaps=0, adminTimer;
+window.adminTap=function(){
+  adminTaps++;
+  clearTimeout(adminTimer);
+  adminTimer=setTimeout(()=>adminTaps=0, 2000);
+  if(adminTaps>=5){
+    adminTaps=0;
+    const pwd=prompt('Code admin :');
+    if(pwd==='ADMIN2024'){
+      document.getElementById('admin-screen').style.display='flex';
+      loadAdmin();
+    }
+  }
+};
+
+window.loadAdmin=function(){
+  const grid=document.getElementById('code-grid');
+  const status=document.getElementById('admin-status');
+  grid.innerHTML='';
+  const used=FIXED_CODES.filter(c=>{ const d=getLetter(c); return d&&d.sealed; }).length;
+  status.textContent=`${FIXED_CODES.length} codes — ${used} scellées — ${FIXED_CODES.length-used} disponibles`;
+  FIXED_CODES.forEach(code=>{
+    const d=getLetter(code);
+    const sealed=d&&d.sealed;
+    const div=document.createElement('div');
+    div.className='code-item';
+    div.innerHTML=`<span class="code">${code}</span><span class="${sealed?'used':'free'}">${sealed?'🔒 Scellée':'✅ Libre'}</span>`;
+    grid.appendChild(div);
+  });
+};
+
+window.exportCodes=function(){
+  const free=FIXED_CODES.filter(c=>{ const d=getLetter(c); return !d||!d.sealed; });
+  const text=free.join('\n');
+  navigator.clipboard.writeText(text).then(()=>{
+    alert('✅ '+free.length+' codes copiés dans le presse-papier !');
+  }).catch(()=>{
+    prompt('Voici tes codes libres :', text);
+  });
+};
+</script>
+</body>
+</html>
